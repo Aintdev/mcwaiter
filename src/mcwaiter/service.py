@@ -1,5 +1,6 @@
 import configparser
 from dataclasses import dataclass, field
+import os
 from pathlib import Path
 import shutil
 import subprocess
@@ -236,6 +237,8 @@ def _enable_autostart_sysd() -> None:
     service_file = Path("/etc/systemd/system") / (service + ".service")
     if not service_file.exists():
         with open(service_file, "w") as f:
+            sudo_user = os.environ.get("SUDO_USER")
+            env_line = f"Environment=SUDO_USER={sudo_user}\n" if sudo_user else ""
             f.write(
 f"""[Unit]
 Description=mcwaiter Minecraft Server Autostart
@@ -244,6 +247,7 @@ Wants=network-online.target
 
 [Service]
 Type=oneshot
+{env_line}
 ExecStart={Path(sys.argv[0]).resolve()} autostart --run
 RemainAfterExit=yes
 
